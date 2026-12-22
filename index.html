@@ -1,50 +1,51 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<title>Dieckman · Family archive</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f3ea;color:#1c3c34;font:15px/1.55 system-ui}header,main{max-width:1280px;margin:auto;padding:0 4vw}header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{height:84px;border-bottom:1px solid #ced3c7}header strong{font:24px Georgia;letter-spacing:-1px}small,.label{font:600 10px/1.5 system-ui;letter-spacing:1.7px;text-transform:uppercase}button,input{font:inherit;color:inherit;border:1px solid #c9cfc3;background:#fffdf6;padding:9px 15px;border-radius:8px}button{cursor:pointer}button:hover,button:focus-visible{border-color:#a46a35;box-shadow:0 3px 14px #4c43241a}h1,h2{font:normal clamp(34px,5vw,64px)/1.1 Georgia;letter-spacing:-.045em;margin:30px 0 10px}h2{font-size:36px}p{margin:8px 0 22px}nav{margin:24px 0 14px}nav div{display:flex;gap:6px}button[aria-pressed=true],.origin{background:#19483d!important;color:#fffdf6!important}#canvas{overflow:auto;border:1px solid #ced3c7;border-radius:18px;background:radial-gradient(#d8d7cb .8px,transparent .9px) 0 0/16px 16px,#eeeee4}#tree{position:relative;min-width:1020px;height:574px}svg.lines{position:absolute;width:100%;height:100%;fill:none;stroke:#7a9388;stroke-width:1.6}.maybe{stroke:#b07842;stroke-dasharray:5 5}.person{position:absolute;width:18%;height:94px;transform:translate(-50%,-50%);text-align:left;background:#fffef9;box-shadow:0 3px 5px #14291a08;padding:11px 13px}.person b{display:block;font:20px/1.15 Georgia;letter-spacing:-.4px;margin:3px 0}.person span{font-size:12px;opacity:.85}.person small{font-size:9px;letter-spacing:1px}.tentative{border:1px dashed #ae763c}.tentative small{color:#91571e}.person:hover{box-shadow:0 4px 14px #2938282b}.label{position:absolute;top:18px;transform:translateX(-50%);white-space:nowrap;color:#546c61}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px;padding:16px}.list .person{position:static;transform:none;width:100%;height:auto;min-height:112px}.list .label,.list svg{display:none}footer{font-size:13px;margin:14px 0 30px}dialog{width:min(480px,94vw);color:inherit;background:#fffdf6;border:none;border-radius:16px;padding:28px}dialog::backdrop{background:#102f2c88}a{color:#14664e}#info button{margin:4px 6px 4px 0;font-size:14px}#info p{line-height:1.7}#tree.list{height:auto;min-width:0}.dim{opacity:.22}input{max-width:100%}@media(max-width:700px){header{height:66px}input{width:100%}h1{margin-top:22px}.list{grid-template-columns:1fr 1fr;gap:8px;padding:9px}.person b{font-size:18px}.list .person{padding:10px}footer{gap:4px}}
-</style>
-<header><strong>❧ &nbsp;Dieckman</strong><small>Family archive</small></header>
-<main>
-<h1>The family tree</h1>
-<p>Five generations · Select a person to explore their story and sources.</p>
-<nav><div><button id="chart">Tree</button><button id="grid">Directory</button></div><input type="search" id="query" placeholder="Search people or places" aria-label="Search people or places"><span id="count" aria-live="polite"></span></nav>
-<div id="canvas"><div id="tree"></div></div>
-<footer><span>━━ &nbsp;Documented or family confirmed</span><span style="color:#91571e">┄┄ &nbsp;Proposed connection</span><button id="about">About the records</button></footer>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Family archive</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<main id="gate">
+  <section class="cover">
+    <div class="brand">❧ &nbsp; Family archive</div>
+    <svg id="oak" viewBox="0 0 600 540" aria-hidden="true"></svg>
+    <div class="edition">The private collection</div>
+  </section>
+  <section class="entry">
+    <form id="login">
+      <div class="eyebrow">Members only</div>
+      <h1>Our family tree</h1>
+      <p>Enter the family password to explore the tree, photographs of original records and family stories.</p>
+      <label for="password">Family password</label>
+      <div class="field"><input type="password" id="password" required autocomplete="current-password"><button type="button" id="peek">Show</button></div>
+      <button class="primary">Open the archive <span>→</span></button>
+      <p role="alert" id="message"></p>
+    </form>
+  </section>
 </main>
-<dialog id="drawer"><div class="bar"><small id="tag"></small><button onclick="drawer.close()">Close ×</button></div><div id="info"></div></dialog>
-<script>
-const people=[
-[1,310,'Tobyn','Starting point','Dieckman','The tree follows direct ancestors. Select either parent to trace that branch.','Family account'],
-[2,190,'Father','Parent','Dieckman line','Tobyn confirmed this relationship. Charles is a likely paternal grandfather, although the link between father and son still needs confirmation.','Family account'],
-[3,430,'Mother','Parent','Lovelace line','Tobyn confirmed this relationship. The next two connections remain tentative.','Family account'],
-[4,120,'Charles Dieckman','Grandfather','1943 – 2019','Born in Paterson, New Jersey, Charles was six in the 1950 census. He later worked in retail and died in Clearwater, Florida. Family evidence identifies him as a grandfather. His placement on the paternal side is provisional.','1950 census · Vital record · Family account',true],
-[5,240,'Grandmother','Paternal','Unidentified','A spouse’s name alone cannot establish the identity of a child’s mother. A birth record would help resolve this relationship.','Open question',true],
-[6,370,'Grandfather','Maternal','Identity private','Family recollections suggest this connection. It awaits direct confirmation.','Family account',true],
-[7,490,'Grandmother','Maternal','Identity private','Family recollections suggest this connection. It awaits direct confirmation.','Family account',true],
-[8,104,'Samuel Dieckman','Charles’s father','c. 1917–18 · NJ','Samuel was 32 in 1950. He worked 40 hours the previous week as a mechanic helper at a gas utility in Paterson. His supplementary census answers give both parents’ birthplaces.','1950 census · Vital record'],
-[9,224,'Lena Zandstra','Charles’s mother','c. 1916–17 · MA','Born in Massachusetts, Lena was recorded keeping house in Paterson in 1950. Charles’s death certificate supplies her birth surname.','1950 census · Vital record'],
-[16,96,'Father of Samuel','Name unknown','Holland','The census lists “Holland” as the birthplace of Samuel’s father. His name and town are unknown. A New Jersey birth record for Samuel could identify him.','1950 census · Sample line 1'],
-[17,212,'Mother of Samuel','Name unknown','Holland','The census lists “Holland” as the birthplace of Samuel’s mother. Her name and town are unknown. Look for her birth surname on Samuel’s marriage application.','1950 census · Sample line 1']
-]
-const census='https://1950census.archives.gov/iiif/2/1950census%2F43290879-New_Jersey%2F43290879-New_Jersey-221400%2F43290879-New_Jersey-221400-0021.jpg/full/full/0/default.jpg'
-const x=id=>10+20*Math.floor(Math.log2(id)),get=id=>people.find(p=>p[0]===id)
-function show(id){
- const [n,y,name,role,date,story,source,maybe]=get(id)
- tag.textContent=role+(maybe?' · Proposed':'')
- info.innerHTML='<h2>'+name+'</h2><strong>'+date+'</strong><p>'+story+'</p><small>Evidence</small><p>'+source+(source.includes('1950')?'<br><a target="_blank" rel="noopener noreferrer" href="'+census+'">View Paterson census · ED 32-96 ↗</a>':'')+'</p><small>Connected people</small><br>'+[n*2,n*2+1,n>>1].filter(get).map(k=>'<button onclick="show('+k+')">'+get(k)[2]+'</button>').join('')
- if(!drawer.open)drawer.showModal()
-}
-const labels=['Origin','Parents','Grandparents','Great-grandparents','2× great-grandparents']
-tree.innerHTML='<svg class="lines" aria-hidden="true">'+people.slice(1).map(([id,y,,,,,source,m])=>'<path class="'+(m?'maybe':'')+'" d="M'+(x(id)-10)*10+' '+get(id>>1)[1]+' V'+y+'"/><line class="'+(m?'maybe':'')+'" x1="'+(x(id)-20)+'%" x2="'+x(id)+'%" y1="'+y+'" y2="'+y+'"/>').join('')+'</svg>'+labels.map((l,i)=>'<div class="label" style="left:'+(10+i*20)+'%">'+l+'</div>').join('')+people.map(([id,y,name,role,date,,,m])=>'<button onclick="show('+id+')" class="person '+(m?'tentative':id===1?'origin':'')+'" style="left:'+x(id)+'%;top:'+y+'px"><small>'+role+(m?' ?':'')+'</small><b>'+name+'</b><span>'+date+'</span></button>').join('')
-function lines(){
- document.querySelectorAll('path').forEach((p,i)=>{const [id,y]=people[i+1],a=get(id>>1)[1],w=tree.clientWidth/100;p.setAttribute('d','M'+((x(id)-20)*w)+' '+a+' H'+((x(id)-10)*w)+' V'+y+' H'+x(id)*w)})
-}
-document.querySelectorAll('line').forEach(e=>e.remove())
-new ResizeObserver(lines).observe(tree)
-function view(list){tree.classList.toggle('list',list);chart.setAttribute('aria-pressed',!list);grid.setAttribute('aria-pressed',list);searchPeople();lines()}
-function searchPeople(){let found=0;const q=query.value.trim().toLowerCase();document.querySelectorAll('.person').forEach((el,i)=>{let ok=people[i].slice(2,7).join(' ').toLowerCase().includes(q);el.hidden=!ok&&tree.classList.contains('list');el.classList.toggle('dim',!ok);if(ok)found++});count.textContent=q?found+' matches':'11 positions'}
-chart.onclick=()=>view(false);grid.onclick=()=>view(true);query.oninput=()=>{if(query.value)view(true);else searchPeople()}
-about.onclick=()=>{tag.textContent='Research notes';info.innerHTML='<h2>Reading the tree</h2><p>Five generations include two unnamed ancestors. In the 1950 census, see lines 1–3 for the household and sample line 1 for the birthplaces of Samuel’s parents.</p><p>Dashed connections are tentative. A documented relationship further back does not resolve an uncertain link closer to the present. Living relatives’ details are withheld.</p><a href="'+census+'" target="_blank" rel="noreferrer">Open the National Archives scan ↗</a>';drawer.showModal()}
-view(innerWidth<800)
-</script></html>
+<main id="archive" hidden>
+  <header><strong class="brand">❧ &nbsp; Family archive</strong><button id="logout">Sign out</button></header>
+  <div class="page">
+    <div class="heading"><h1>The family tree</h1><div id="stats"></div></div>
+    <nav>
+      <div class="tabs"><button id="treeTab">Tree</button><button id="familyTab">Family</button><button id="listTab">People</button><button id="sourceTab">Research</button></div>
+      <input id="search" type="search" placeholder="Search names, places, dates" aria-label="Search names, places, dates">
+    </nav>
+    <section id="chart">
+      <div class="actions">
+        <div id="crumb"></div>
+        <div class="tools"><button id="home">Home</button><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button></div>
+      </div>
+      <div id="viewport" tabindex="0" aria-label="Family tree. Drag or scroll to explore."><div id="space"><div id="stage"></div></div></div>
+      <footer><span>Select a card for records and relatives. Drag to move.</span><span>Dashed lines indicate app-based or provisional links.</span></footer>
+    </section>
+    <section id="household" hidden></section><section id="people" hidden></section>
+    <section id="research" hidden></section>
+  </div>
+</main>
+<dialog id="bio"><div class="top"><span class="eyebrow">Family record</span><button id="close" aria-label="Close profile">×</button></div><div id="profile"></div></dialog>
+</body></html>
