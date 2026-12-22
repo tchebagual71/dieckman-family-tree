@@ -76,7 +76,8 @@ function tab(name){
 }
 function go(i,depth=4){
   modal.close();focus=i;limit=depth;tab('tree')
-  $('crumb').innerHTML='<button data-go="1">Start</button> › '+esc(byId[i].name)+' <button id="all">'+(limit===4?'All generations':'Four levels')+'</button>'
+  $('crumb').innerHTML='<button data-go="1">Start</button> › '+esc(byId[i].name)+' <button id="all">'+(limit===4?'All generations':'Four levels')+'</button> <button id="oldest">Deepest branch ↗</button>'
+  click('oldest',()=>profile(data.reduce((best,p)=>generation(p.id)>generation(best.id)?p:best).id))
   click('all',()=>go(focus,limit===4?100:4))
   let next=0,max=0,boxes='',edges=''
   function draw(id,level){
@@ -89,7 +90,7 @@ function go(i,depth=4){
       const uncertain=['8','9','5','549','275'].includes(id)||p.source==='Probable connection'||p.source==='Family tree app'
       edges+='<path class="'+(uncertain?'dotted':'')+'" d="M'+(x+211)+' '+y+' h27 V'+v+' h28"/>'
     }
-    boxes+='<button data-id="'+id+'" class="person '+(level?'':'root')+'" style="left:'+x+'px;top:'+(y-47)+'px"><span class="tag">'+label(id)+(p.parents.length&&!up.length?' · More →':'')+'</span><span class="name">'+esc(p.name)+'</span><small>'+esc(p.dates||p.source)+'</small></button>'
+    boxes+='<button data-id="'+id+'" class="person '+(level?'':'root')+'" style="left:'+x+'px;top:'+(y-47)+'px"><span class="tag">'+label(id)+(p.source==='Probable connection'?' · Probable':p.parents.length&&!up.length?' · More →':'')+'</span><span class="name">'+esc(p.name)+'</span><small>'+esc(p.dates||p.source)+'</small></button>'
     return y
   }
   rootY=draw(i,0)
@@ -163,7 +164,7 @@ function profile(i){
   html+='<button class="primary" data-go="'+i+'">Center tree here <span>→</span></button>'
   const chain=path(i)
   if(chain.some(k=>byId[k].source==='Probable connection'))html+='<p><strong>Provisional branch.</strong> At least one connection along this path still requires confirmation.</p>'
-  if(i!=='1')html+='<h3>Family path</h3><p>'+path(i).map(id=>esc(byId[id].name)).join(' → ')+'</p>'
+  if(i!=='1')html+='<details '+(chain.length>6?'open':'')+'><summary>Family path · '+chain.length+' people</summary><ol>'+chain.map(id=>'<li><button data-id="'+id+'">'+esc(byId[id].name)+'</button>'+(byId[id].source==='Probable connection'?'<small>Provisional</small>':'')+'</li>').join('')+'</ol></details>'
   for(const [title,ids] of [['Parents',parents(i)],['Siblings',siblings(i)],['Co-parent',partners(i)],['Children',children(i)]]){
     if(ids.length)html+='<h3>'+title+'</h3>'+ids.map(row).join('')
   }
