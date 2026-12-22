@@ -148,9 +148,12 @@ click('familyTab',()=>{
     ['Mother’s siblings',siblings('3')],
     ['Siblings and partners',['1','ar','lu']],
     ['Next generation',children('ar')],
-    ['Cousins',siblings('3').flatMap(children)]
+    ...siblings('3').filter(id=>children(id).length).map(id=>{
+      const adults=[id,...partners(id)]
+      return ['Cousins · '+adults.map(k=>byId[k].name).join(' & '),children(id),adults]
+    })
   ]
-  $('household').innerHTML=groups.filter(g=>g[1].length).map(([title,ids])=>'<div><h3>'+title+'</h3><div class="cards">'+ids.map(row).join('')+'</div></div>').join('')
+  $('household').innerHTML=groups.filter(g=>g[1].length).map(([title,ids,adults])=>'<div><h3>'+esc(title)+'</h3>'+(adults?'<div class="cards">'+adults.map(row).join('')+'</div><p class="tag">Children</p>':'')+'<div class="cards">'+ids.map(row).join('')+'</div></div>').join('')
 })
 click('listTab',list);$('search').oninput=list
 function profile(i){
